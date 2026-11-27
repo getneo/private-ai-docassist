@@ -1,0 +1,18 @@
+{
+    "damaged": "damage",
+    "damages": "damage",
+    "deliveries": "delivery",
+    "received": "receive",
+    "receiving": "receive",
+    "claims": "claim",
+    "returns": "return",
+    "samples": "sample",
+    "extended": "extension",
+    "lending": "loan",
+    "borrow": "loan",
+    "borrowed": "loan",
+    "loaned": "loan",
+    "processes": "process",
+    "pictures": "photo",
+    "photos": "photo"
+}

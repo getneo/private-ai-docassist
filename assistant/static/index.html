@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private AI Document Assistant</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="frame">
+    <div class="name">Private AI Document Assistant</div>
+    <div id="mode" class="mode">Checking setup</div>
+  </div>
+</header>
+<main class="frame">
+  <div class="intro">
+    <h1>Find the answer in your files</h1>
+    <p>Ask a staff question and open the source passage to verify the result.</p>
+  </div>
+  <div class="grid">
+    <div class="workspace">
+      <section class="card" aria-label="Ask a question">
+        <form id="question-form" autocomplete="off">
+          <label for="question">Your question</label>
+          <textarea id="question" maxlength="600" required placeholder="What information do I need to provide?"></textarea>
+          <div class="actions"><button id="ask" class="primary" type="submit" disabled>Find answer</button><span id="mode-hint" class="hint"></span></div>
+        </form>
+        <div id="samples" class="samples" hidden>
+          <span>Try a sample question</span>
+          <div class="sample-buttons">
+            <button class="example" type="button" data-question="How do I report a damaged delivery?">Damaged delivery</button>
+            <button class="example" type="button" data-question="Can a sample loan be extended?">Sample loan extension</button>
+            <button class="example" type="button" data-question="What do I include in a special-order request?">Special orders</button>
+            <button class="example" type="button" data-question="What is the warranty for an overseas installation?">Missing information</button>
+          </div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="answer-title">
+        <h2 id="answer-title">Answer</h2>
+        <p id="answer" class="answer" data-state="idle" role="status">Choose a sample question or enter your own.</p>
+        <div id="sources-panel" class="sources" hidden>
+          <h2>Source passages</h2>
+          <div id="sources"></div>
+        </div>
+      </section>
+    </div>
+    <aside class="card" aria-labelledby="docs-title">
+      <h2 id="docs-title">Document folder</h2>
+      <p id="folder-note" class="library-note">Loading files…</p>
+      <details><summary>Folder profile</summary>
+        <form id="profile-form">
+          <label for="notes">Folder context and terminology</label>
+          <textarea id="notes" maxlength="2000" placeholder="Describe the contents and preferred sources. Define abbreviations on separate lines, e.g. POD = proof of delivery."></textarea>
+          <button type="submit" class="primary" disabled id="save-profile">Save profile</button>
+          <p role="status" id="profile-status"></p>
+        </form>
+      </details>
+      <div class="actions">
+        <button id="refresh-documents" class="example" type="button" disabled>Refresh documents</button>
+      </div>
+      <p id="refresh-status" class="library-note" role="status"></p>
+      <details>
+        <summary>Change document folder</summary>
+        <form id="folder-form">
+          <label for="folder-path">Local folder path</label>
+          <input id="folder-path" required autocomplete="off">
+          <div class="actions">
+            <button class="example" type="submit">Open folder</button>
+            <button class="example" id="open-managed" type="button">Open managed folder</button>
+          </div>
+        </form>
+      </details>
+      <details>
+        <summary>Upload files</summary>
+        <form id="upload-form">
+          <label for="upload-files">Copy files to the managed folder</label>
+          <input id="upload-files" type="file" multiple required>
+          <div class="actions"><button class="example" type="submit">Upload</button></div>
+          <p class="library-note" id="upload-status" role="status"></p>
+        </form>
+      </details>
+      <ul id="files" class="file-list"></ul>
+    </aside>
+  </div>
+  <p class="footer">Runs on this computer</p>
+</main>
+<script src="/app.js" defer></script>
+</body>
+</html>

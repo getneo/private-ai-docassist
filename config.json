@@ -1,0 +1,7 @@
+{
+  "documents": "data/documents",
+  "variants": null,
+  "ollama": true,
+  "model": "gemma4:26b",
+  "embedding_model": "embeddinggemma"
+}
