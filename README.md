@@ -4,7 +4,7 @@ Ask questions about one local document folder and inspect the passages behind ea
 
 ## Run
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the project directory.
+Install `uv` and run these commands from the project directory.
 
 ```sh
 uv sync --locked
@@ -49,13 +49,3 @@ uv run --locked python -m unittest discover -s tests -v
 ```
 
 Edit dependency ranges in `pyproject.toml` and commit `uv.lock` with the change. To audit runtime dependencies, export the locked runtime set with `uv export --locked --no-dev --no-emit-project --no-hashes --output-file <temporary-file>`, then run `uv run --locked pip-audit --disable-pip --no-deps -r <temporary-file>`. GitHub Actions runs these checks on Python 3.10 and 3.13.
-
-## Maintenance
-
-- [Architecture and design decisions](docs/design.md)
-- [Operations, security and recovery](docs/operations.md)
-- [HTTP API and development checks](docs/api.md)
-- [Design review and SQLite proposal](docs/design-review.md)
-- [Development tracker](docs/development-tracker.md)
-- [Launch roadmap and timeline](docs/roadmap.md)
-- [Project file guide and application workflow](docs/file-guide.md)
