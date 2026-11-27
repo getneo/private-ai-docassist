@@ -8,6 +8,8 @@ STOPWORDS = set(
     "if in is it list me need of on or our please should tell that the their them there "
     "this to use was we what when where which who will with would you your".split()
 )
+
+
 def words(text):
     return re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", text).casefold())
 
@@ -20,7 +22,9 @@ def terms(text, variants):
 class DocumentSearch:
     def __init__(self, sections, variants):
         self.variants = variants
-        self.sections = [(s, terms(s.heading, variants), terms(s.text, variants)) for s in sections]
+        self.sections = [
+            (s, terms(s.heading, variants), terms(s.text, variants)) for s in sections
+        ]
         self.frequencies = collections.Counter(
             token for _, headings, words in self.sections for token in headings | words
         )
@@ -54,14 +58,14 @@ class HybridSearch:
         self.embed = embed
         self.vectors = []
         for start in range(0, len(sections), 8):
-            batch = sections[start:start + 8]
+            batch = sections[start : start + 8]
             texts = [f"title: {s.file} / {s.heading} | text: {s.text}" for s in batch]
             self.vectors.extend(embed(texts))
         if len({len(vector) for vector in self.vectors}) != 1:
             raise ValueError("Inconsistent embedding dimensions.")
 
     def find(self, question):
-        query, = self.embed([f"task: search result | query: {question}"])
+        (query,) = self.embed([f"task: search result | query: {question}"])
         scores = [
             sum(x * y for x, y in zip(vector, query, strict=True))
             for vector in self.vectors

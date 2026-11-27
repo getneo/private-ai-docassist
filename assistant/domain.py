@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+
 @dataclass(frozen=True)
 class Section:
     id: str
@@ -8,4 +9,9 @@ class Section:
     text: str
 
     def as_source(self):
-        return {"id": self.id, "file": self.file, "heading": self.heading, "text": self.text}
+        return {
+            "id": self.id,
+            "file": self.file,
+            "heading": self.heading,
+            "text": self.text,
+        }

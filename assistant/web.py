@@ -1,4 +1,5 @@
 """WSGI boundary for the single-user browser client."""
+
 import http.client
 import json
 from http import HTTPStatus
@@ -8,15 +9,25 @@ from urllib.parse import parse_qs
 
 from .catalog import Index
 from .profile import FolderProfile
-from .uploads import MAX_UPLOAD, save_upload
 from .service import answer_question
+from .uploads import MAX_UPLOAD, save_upload
 
 STATIC = Path(__file__).with_name("static")
 MAX_BODY = 32768
 SAMPLE_FILES = {"supplier-claims.md", "sample-loans.md", "design-desk.md"}
 
 
-def create_app(search, files, settings, retrieval, profile, generate=None, *, catalog=None, managed_folder=None):
+def create_app(
+    search,
+    files,
+    settings,
+    retrieval,
+    profile,
+    generate=None,
+    *,
+    catalog=None,
+    managed_folder=None,
+):
     host = f"127.0.0.1:{settings.port}"
     assets = {
         route: (mime, (STATIC / name).read_bytes())
@@ -35,24 +46,38 @@ def create_app(search, files, settings, retrieval, profile, generate=None, *, ca
         if method == "GET" and path in assets:
             return 200, assets[path]
         index, report, refresh_state, message = (
-            catalog.snapshot() if catalog else (
+            catalog.snapshot()
+            if catalog
+            else (
                 Index(search, files, retrieval),
-                [{"file": file, "status": "indexed"} for file in files], "ready", "",
+                [{"file": file, "status": "indexed"} for file in files],
+                "ready",
+                "",
             )
         )
-        active_profile = FolderProfile(profile.directory, index.folder) if index.folder else profile
+        active_profile = (
+            FolderProfile(profile.directory, index.folder) if index.folder else profile
+        )
         folder = str(index.folder) if index.folder else None
         if method == "GET" and path == "/api/health":
             return 200, {"status": "ready", "retrieval": index.retrieval}
         if method == "GET" and path == "/api/session":
             return 200, {
-                "mode": "ollama" if settings.model else "search", "model": settings.model,
-                "sample": SAMPLE_FILES.issubset(index.files), "files": index.files,
-                "profile": active_profile.read(), "folder": folder,
-                "managed_folder": str(managed_folder) if managed_folder else None, "retrieval": index.retrieval,
-                "documents": report, "refresh_state": refresh_state, "refresh_message": message,
+                "mode": "ollama" if settings.model else "search",
+                "model": settings.model,
+                "sample": SAMPLE_FILES.issubset(index.files),
+                "files": index.files,
+                "profile": active_profile.read(),
+                "folder": folder,
+                "managed_folder": str(managed_folder) if managed_folder else None,
+                "retrieval": index.retrieval,
+                "documents": report,
+                "refresh_state": refresh_state,
+                "refresh_message": message,
             }
-        if path not in {"/api/ask", "/api/profile"} and not (catalog and path in {"/api/refresh", "/api/folder", "/api/upload"}):
+        if path not in {"/api/ask", "/api/profile"} and not (
+            catalog and path in {"/api/refresh", "/api/folder", "/api/upload"}
+        ):
             return 404, {"error": "Unknown endpoint."}
         if method != "POST":
             return 405, {"error": "Use POST."}
@@ -65,7 +90,9 @@ def create_app(search, files, settings, retrieval, profile, generate=None, *, ca
                 length = int(env.get("CONTENT_LENGTH") or 0)
                 if not 0 <= length <= MAX_UPLOAD:
                     return 413, {"error": "Files must be at most 25 MiB."}
-                name, = parse_qs(env.get("QUERY_STRING", ""), errors="strict").get("name", [])
+                (name,) = parse_qs(env.get("QUERY_STRING", ""), errors="strict").get(
+                    "name", []
+                )
                 save_upload(managed_folder, name, env["wsgi.input"], length)
             except FileExistsError:
                 return 409, {"error": "A file with this name already exists."}
@@ -96,7 +123,9 @@ def create_app(search, files, settings, retrieval, profile, generate=None, *, ca
                 try:
                     target = Path(selected.strip()).expanduser()
                     if not target.is_absolute() or not target.is_dir():
-                        return 400, {"error": "Enter the full path to an existing local folder."}
+                        return 400, {
+                            "error": "Enter the full path to an existing local folder."
+                        }
                     target = target.resolve(strict=True)
                 except (OSError, RuntimeError, ValueError):
                     return 400, {"error": "Could not open that folder."}
@@ -112,18 +141,26 @@ def create_app(search, files, settings, retrieval, profile, generate=None, *, ca
             except UnicodeError:
                 return 400, {"error": "Invalid profile text."}
             if folder is not None and data.get("folder") != folder:
-                return 409, {"error": "The active folder changed. Reload before saving."}
+                return 409, {
+                    "error": "The active folder changed. Reload before saving."
+                }
             active_profile.save(notes.strip())
             return 200, {"saved": True}
         question = data.get("question")
         if not isinstance(question, str) or not 0 < len(question.strip()) <= 600:
             return 400, {"error": "Enter a question of 1 to 600 characters."}
         if not inference_slot.acquire(blocking=False):
-            return 429, {"error": "Another question is being processed. Try again shortly."}
+            return 429, {
+                "error": "Another question is being processed. Try again shortly."
+            }
         try:
-            return 200, answer_question(index.search, question.strip(), generate, active_profile.read())
+            return 200, answer_question(
+                index.search, question.strip(), generate, active_profile.read()
+            )
         except (http.client.HTTPException, ValueError, OSError):
-            return 503, {"error": "Search is unavailable. Check the local runtime and retry."}
+            return 503, {
+                "error": "Search is unavailable. Check the local runtime and retry."
+            }
         finally:
             inference_slot.release()
 
@@ -131,16 +168,24 @@ def create_app(search, files, settings, retrieval, profile, generate=None, *, ca
         try:
             status, result = dispatch(env)
         except OSError:
-            status, result = 503, {"error": "Could not access the local folder profile."}
+            status, result = (
+                503,
+                {"error": "Could not access the local folder profile."},
+            )
         if isinstance(result, tuple):
             mime, body = result
         else:
             mime, body = "application/json", json.dumps(result).encode()
         headers = [
-            ("Content-Type", mime), ("Content-Length", str(len(body))),
-            ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
-            ("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; "
-             "img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"),
+            ("Content-Type", mime),
+            ("Content-Length", str(len(body))),
+            ("Cache-Control", "no-store"),
+            ("X-Content-Type-Options", "nosniff"),
+            (
+                "Content-Security-Policy",
+                "default-src 'none'; script-src 'self'; style-src 'self'; "
+                "img-src data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+            ),
         ]
         start_response(f"{status} {HTTPStatus(status).phrase}", headers)
         return [body]

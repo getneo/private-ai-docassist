@@ -18,12 +18,14 @@ def read_passages(path, on_pdf_warning=None):
             from pypdf import PdfReader
             from pypdf.errors import PdfReadError
         except ImportError as error:
-            raise ValueError("Install requirements.txt to read PDF files.") from error
+            raise ValueError("Run uv sync --locked to read PDF files.") from error
         logger = logging.getLogger("pypdf._reader")
         thread_id = get_ident()
 
         def record_recovery(record):
-            if record.thread == thread_id and record.getMessage().startswith("Ignoring wrong pointing object "):
+            if record.thread == thread_id and record.getMessage().startswith(
+                "Ignoring wrong pointing object "
+            ):
                 on_pdf_warning()
                 return False
             return True
@@ -45,11 +47,13 @@ def read_passages(path, on_pdf_warning=None):
             from docx import Document
             from docx.opc.exceptions import PackageNotFoundError
         except ImportError as error:
-            raise ValueError("Install requirements.txt to read Word files.") from error
+            raise ValueError("Run uv sync --locked to read Word files.") from error
         try:
             document = Document(path)
         except PackageNotFoundError as error:
-            raise ValueError(f"Could not open {path.name} as a Word document.") from error
+            raise ValueError(
+                f"Could not open {path.name} as a Word document."
+            ) from error
         heading, paragraphs = path.stem, []
         for block in document.iter_inner_content():
             if hasattr(block, "paragraph_format"):
@@ -59,7 +63,9 @@ def read_passages(path, on_pdf_warning=None):
                 else:
                     paragraphs.append(block.text)
             else:
-                paragraphs.extend(" | ".join(cell.text for cell in row.cells) for row in block.rows)
+                paragraphs.extend(
+                    " | ".join(cell.text for cell in row.cells) for row in block.rows
+                )
         yield heading, "\n".join(paragraphs)
         return
     contents = path.read_text(encoding="utf-8-sig").strip()
@@ -69,9 +75,12 @@ def read_passages(path, on_pdf_warning=None):
         for number, row in enumerate(rows, 2):
             if not any(cell.strip() for cell in row):
                 continue
-            yield f"Row {number}", " | ".join(
-                f"{headers[i]}: {cell}" if i < len(headers) else cell
-                for i, cell in enumerate(row)
+            yield (
+                f"Row {number}",
+                " | ".join(
+                    f"{headers[i]}: {cell}" if i < len(headers) else cell
+                    for i, cell in enumerate(row)
+                ),
             )
         return
     for block in re.split(r"(?m)(?=^#{1,6} )", contents):
@@ -103,7 +112,9 @@ def scan_documents(folder):
             pending = []
 
             def mark_pdf_recovery():
-                entry["detail"] = "PDF has damaged internal references. Check the extracted text or export a fresh copy."
+                entry["detail"] = (
+                    "PDF has damaged internal references. Check the extracted text or export a fresh copy."
+                )
 
             try:
                 for heading, body in read_passages(path, mark_pdf_recovery):
@@ -111,15 +122,22 @@ def scan_documents(folder):
                     while remaining:
                         end = len(remaining)
                         if end > 1200:
-                            boundary = max(remaining.rfind(" ", 0, 1200), remaining.rfind("\n", 0, 1200))
+                            boundary = max(
+                                remaining.rfind(" ", 0, 1200),
+                                remaining.rfind("\n", 0, 1200),
+                            )
                             end = boundary if boundary >= 600 else 1200
-                        pending.append(Section(
-                            f"S{len(sections) + len(pending) + 1}", name,
-                            heading, remaining[:end].strip(),
-                        ))
+                        pending.append(
+                            Section(
+                                f"S{len(sections) + len(pending) + 1}",
+                                name,
+                                heading,
+                                remaining[:end].strip(),
+                            )
+                        )
                         if end == len(remaining):
                             break
-                        remaining = remaining[max(1, end - 150):].lstrip()
+                        remaining = remaining[max(1, end - 150) :].lstrip()
             except Exception as error:
                 # Treat parser failures as file-local and discard any partial passages.
                 if isinstance(error, MemoryError):
@@ -140,7 +158,9 @@ def scan_documents(folder):
                 sections.extend(pending)
                 entry["status"] = "indexed"
             else:
-                entry["status"] = "needs_ocr" if path.suffix.lower() == ".pdf" else "empty"
+                entry["status"] = (
+                    "needs_ocr" if path.suffix.lower() == ".pdf" else "empty"
+                )
     return files, sections, report
 
 

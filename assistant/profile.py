@@ -1,4 +1,5 @@
 """Persist private folder notes with atomic replacement."""
+
 import hashlib
 import os
 from pathlib import Path

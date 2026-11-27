@@ -1,4 +1,5 @@
 """Build a replacement index off-thread and publish it as one snapshot."""
+
 from dataclasses import dataclass
 from threading import Lock, Thread
 
@@ -33,10 +34,14 @@ class Catalog:
             self._state = "running"
             self._message = ""
             try:
-                Thread(target=self._refresh, args=(previous, folder), daemon=True).start()
+                Thread(
+                    target=self._refresh, args=(previous, folder), daemon=True
+                ).start()
             except RuntimeError:
                 self._state = "failed"
-                self._message = "Could not start a refresh. The previous index is still active."
+                self._message = (
+                    "Could not start a refresh. The previous index is still active."
+                )
                 raise
             return True
 
@@ -44,7 +49,9 @@ class Catalog:
         report = None
         try:
             target = folder if folder is not None else previous.folder
-            files, sections, report = self._scan(target) if target is not None else self._scan()
+            files, sections, report = (
+                self._scan(target) if target is not None else self._scan()
+            )
             if not sections:
                 raise ValueError("No searchable files")
             index = self._build(files, sections, previous.retrieval == "hybrid")
@@ -56,8 +63,8 @@ class Catalog:
                 self._state = "failed"
                 self._message = (
                     "No searchable files found. The previous index is still active."
-                    if report is not None and not files else
-                    "Refresh failed. The previous index is still active."
+                    if report is not None and not files
+                    else "Refresh failed. The previous index is still active."
                 )
             return
         with self._lock:

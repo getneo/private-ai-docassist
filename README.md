@@ -4,20 +4,18 @@ Ask questions about one local document folder and inspect the passages behind ea
 
 ## Run
 
-Use Python 3.10 or newer. From the directory containing app.py:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands from the project directory.
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.lock
-python app.py --lookup
+uv sync --locked
+uv run --locked app.py --lookup
 ```
 
-On Windows use `py -3 -m venv .venv` and run `.venv\Scripts\python.exe` in place of the activated Python. On a fresh checkout create `data/documents/` and place at least one supported document there before starting. Existing installations have their source files there already. Open http://127.0.0.1:8765. Stop with Ctrl+C.
+On a fresh checkout create `data/documents/` and add a supported document. Open http://127.0.0.1:8765 and press Ctrl+C in the terminal to stop.
 
 ## Ask in everyday language
 
-Start Ollama with local-only operation enabled. Install the models named in config.json, or choose installed equivalents. For the supplied configuration run `ollama pull embeddinggemma` and `ollama pull gemma4:26b` if needed. Start with `python app.py`. Check for **hybrid search** beside the question button. Downloading models requires network access. After installation the app uses the local runtime.
+Start Ollama with local-only operation enabled. Install the models named in config.json, or choose installed equivalents. For the supplied configuration run `ollama pull embeddinggemma` and `ollama pull gemma4:26b` if needed. Start with `uv run --locked app.py`. Check for **hybrid search** beside the question button. Downloading models requires network access. After installation the app uses the local runtime.
 
 In **Folder profile**, describe the collection and preferred sources. Define abbreviations one per line, such as `POD = proof of delivery`. Save once. Abbreviations expand matching queries immediately. The chat model receives the notes as context and must cite document passages. Review the displayed excerpts before acting on an answer.
 
@@ -36,9 +34,19 @@ In **Change document folder**, enter an absolute local path and choose **Open fo
 | ollama, model | Enable generation and select the local chat model. |
 | embedding_model | Select a local embedding model for hybrid retrieval in AI mode. Omit or set to null for keyword retrieval. |
 
-`python app.py --help` lists CLI overrides. Keep private configuration under `data/` and launch with `--config data/local.json`. After adding, changing or removing files, click **Refresh documents**. The panel shows which files passed validation and what needs attention. Restart after changing a model or configuration. Folder profiles apply immediately and live under `data/profiles/`.
+`uv run --locked app.py --help` lists CLI overrides. Keep private configuration under `data/` and launch with `--config data/local.json`. After adding, changing or removing files, click **Refresh documents**. The panel shows which files passed validation and what needs attention. Restart after changing a model or configuration. Folder profiles apply immediately and live under `data/profiles/`.
 
 Supported formats include Markdown, plain text, UTF-8 CSV with headings, DOCX paragraphs and tables, and PDFs with extractable text. Apply OCR to scanned PDFs first. Files are split into passages, each associated with a filename and heading, page or row. Answers target passage lookup. Whole-folder counts and totals require a separate structured extraction workflow.
+
+## Development checks
+
+```sh
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked python -m unittest discover -s tests -v
+```
+
+Edit dependency ranges in `pyproject.toml` and commit `uv.lock` with the change. To audit runtime dependencies, export the locked runtime set with `uv export --locked --no-dev --no-emit-project --no-hashes --output-file <temporary-file>`, then run `uv run --locked pip-audit --disable-pip --no-deps -r <temporary-file>`. GitHub Actions runs these checks on Python 3.10 and 3.13.
 
 ## Maintenance
 

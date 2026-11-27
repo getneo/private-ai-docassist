@@ -17,7 +17,7 @@
 
 ## Verify and hand off
 
-- Run `python -m unittest discover -s tests -v` in the project environment. Add targeted regression coverage when changing refresh, removal, storage, uploads, isolation or citation behaviour. Use temporary folders for destructive scenarios.
+- Run `uv run --locked python -m unittest discover -s tests -v` and the Ruff checks in the README. Add targeted regression coverage when changing refresh, removal, storage, uploads, isolation or citation behaviour. Use temporary folders for destructive scenarios.
 - For UI, lifecycle or model changes, exercise the normal browser or HTTP flow where possible. Record hardware, model and mode for benchmarks. Separate synthetic, mocked and live results.
 - Update the matching tracker rows with status, evidence, remaining work and date. Mark an item verified only when its acceptance checks are met. Update the README, API contract or runbook when affected.
 - Summarize changes, test results and unresolved limitations. Preserve local user changes and private data.
