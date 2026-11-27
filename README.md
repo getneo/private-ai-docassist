@@ -40,6 +40,8 @@ Supported formats include Markdown, plain text, UTF-8 CSV with headings, DOCX pa
 
 ## Development checks
 
+After syncing, install the Git hook with `uv run --locked pre-commit install`. It checks staged Python files with Ruff and scans staged text files with detect-secrets. Run all hooks manually with `uv run --locked pre-commit run --all-files`.
+
 ```sh
 uv run --locked ruff check .
 uv run --locked ruff format --check .
